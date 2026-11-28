@@ -41,6 +41,11 @@ Try Perga without installing it at [demo.getperga.me](https://demo.getperga.me/)
 - PWA support
 - Dark theme
 
+## Capture from Chrome
+
+Use [Perga Capture](./perga-capture.md) to save selected web text, images, and files
+into new or existing notes.
+
 ## Tech Stack
 
 - React 19.0
@@ -204,9 +209,32 @@ Use Notes to organize and search your writing:
 - **Import/Export**: Import and export Markdown and HTML; export PDF.
 - **Search**: Search across note titles and contents.
 
+For a project example, see [Perga Notes](https://getperga.me/notes/).
+Search does not read text inside images or attached files.
+
 Pinned notes show the most recently updated first, with their folder paths.
 Notes in Trash are hidden from the list and cannot be pinned or unpinned.
 Use **Restore** to return a note to the root Notes folder; pinned notes reappear in the list.
+
+### Import and export notes
+
+- **Import into a folder:** open its menu, choose **Import**, and select Markdown
+  (`.md`), HTML (`.html` or `.htm`), plain-text (`.txt`), or ZIP files.
+  ZIP directories become subfolders. Text files must use UTF-8.
+- **Import at the root:** open **Settings → Notes → Import Notes → Select Files**.
+- **Export one note or folder:** open its menu, choose **Export**, then Markdown,
+  HTML, or PDF. Folder exports include subfolders in a ZIP archive.
+- **Export all notes:** open **Settings → Notes → Export Notes** and choose a format.
+  This produces one archive; use a folder export when you need its subfolder structure.
+
+Markdown and HTML exports include attached images and files in a ZIP when needed.
+Keep the note files and `assets` together when importing that archive. PDF exports
+include images but do not bundle downloadable file attachments. For supported files
+and server limits, see [note attachments](./note-attachments.md).
+
+PDF is an export format, not a note import format. Start with a small sample and
+check the result before moving a collection. Formatting and features from other
+apps may differ; there are no dedicated Notion, Evernote, or Obsidian importers.
 
 ### Opening a note from a link
 

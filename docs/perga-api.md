@@ -182,6 +182,9 @@ Agenda items:
 - `PATCH /api/v1/notes/{note_id}/` — Update a note (partial), including its
   `is_pinned` state
 - `POST /api/v1/notes/{note_id}/append/` — Append an HTML fragment to an existing note
+  using `{"body": "<p>More text</p>"}`. Returns the updated note; empty fragments return
+  `422`, unavailable notes `404`, and notes in Trash `409`. Check the note before
+  retrying after a network error or `5xx` to avoid duplicates.
 
 #### Notes Folders
 - `GET /api/v1/notes/folders/` — Get all folders for the current user
