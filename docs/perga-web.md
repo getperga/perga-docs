@@ -184,6 +184,9 @@ perga-web/
 
 The project uses [Vitest](https://vitest.dev/) for unit and component testing.
 
+Image builds check Nginx and block publication on fixable High or Critical
+vulnerabilities. Security reports and SBOMs are kept for 14 days.
+
 Run all tests:
 ```bash
 npm run test
@@ -252,6 +255,13 @@ Paragraphs move as a whole, including wrapped lines and soft line breaks.
 
 Use **Cmd+D** on macOS to duplicate the current block, list item, or selection
 below the original. The cursor or selection moves to the copy.
+
+## Preferences
+
+Set your timezone in **Settings → General → Timezone**; Web uses your browser's
+zone initially. Enable daily emails and choose a local delivery time in
+**Settings → Planner → Preferences → Planner Digest**. This requires a saved
+timezone and [email configured in the API](./perga-api.md#email).
 
 ## Path Aliases
 

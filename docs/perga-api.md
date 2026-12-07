@@ -72,6 +72,7 @@ cp .env.example .env
 ```
 Important variables (from `.env.example`):
 - `SECRET_KEY` — any secure random string
+- `WEB_BASE_URL` — public Web origin, e.g. `https://planner.example.com`, without a path or query
 - `POSTGRES_HOST`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`
 - `SQLALCHEMY_POOL_SIZE`, `SQLALCHEMY_MAX_OVERFLOW` — database connection pool capacity
 - `SQLALCHEMY_POOL_TIMEOUT`, `SQLALCHEMY_POOL_RECYCLE` — connection wait and recycle times in seconds
@@ -80,6 +81,7 @@ Important variables (from `.env.example`):
 - `GOOGLE_CLIENT_ID` — Google OAuth 2.0 Client ID (for "Sign in with Google")
 - `GOOGLE_CLIENT_SECRET` — Google OAuth 2.0 Client Secret
 - `ROOT_URL_REDIRECT` — optional URL to redirect `/` to (used by nginx demo)
+- Email settings are described under [Email](#email).
 
 5) Run migrations
 ```bash
@@ -102,6 +104,7 @@ package installers. To add a dependency, update `docs/requirements.txt` and
 A Docker Compose setup is included. It runs:
 - `db`: PostgreSQL 16
 - `app`: the FastAPI app (exposed on host port 8000)
+- `redis`, `worker`, `beat`: background jobs
 - `nginx`: reverse proxy that serves the app on host port 8080
 
 Start/stop:
@@ -120,6 +123,46 @@ per-IP limits are 10 requests/minute for password login and Google code
 exchange, and 5/minute for signup. Excess attempts return `429` with
 `Retry-After: 60`. Configure limits and trusted proxies in `nginx/nginx.conf`.
 
+## Background tasks
+
+Compose starts Redis, a Celery worker, and one Beat scheduler automatically.
+For a local Python setup, start Redis, set `CELERY_BROKER_URL` (default
+`redis://localhost:6379/1`), and run each command in a separate terminal:
+
+```bash
+celery -A app.tasks.celery_app:celery_app worker --loglevel=INFO --queues=perga_api.default --concurrency=2
+celery -A app.tasks.celery_app:celery_app beat --loglevel=INFO --schedule=/tmp/perga-api-celerybeat
+```
+
+Apply migrations before starting jobs. Use the same API image for all processes
+and run exactly one Beat. Keep Redis private and monitor queue backlog and memory.
+The development Compose uses `redis://redis:6379/1`; override it with
+`COMPOSE_CELERY_BROKER_URL` in the shell if needed.
+
+## Notifications
+
+- **Planner Digest** — daily email with up to 20 unfinished tasks and a planner link, sent at the user's chosen local time, including empty days.
+
+## Email
+
+Email is disabled by default. Set these values in the API's `.env`:
+
+```dotenv
+IS_EMAIL_ENABLED=True
+EMAIL_FROM=notifications@example.com
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USERNAME=your-smtp-username
+SMTP_PASSWORD=your-smtp-password
+SMTP_TIMEOUT_SECONDS=10
+```
+
+Use a single address for `EMAIL_FROM`. The SMTP server must support STARTTLS
+with a valid certificate. Leave both credentials empty if authentication is unused.
+Set `WEB_BASE_URL` for links and run the worker and Beat for scheduled delivery.
+Failed sends allow up to three attempts within 15 minutes of the scheduled time.
+Recreate API, worker, and Beat containers after changing `.env`.
+
 ## API Documentation
 
 - Swagger UI: http://localhost:8080/docs (via nginx) or http://localhost:8000/docs (direct)
@@ -136,8 +179,17 @@ Application logs go to stdout. For Compose deployments, use
 - `POST /api/v1/auth/refresh_token/` — Refresh access token within the current session
 - `POST /api/v1/auth/logout/` — Revoke the current session using its refresh credential
 - `GET /api/v1/auth/user/` — Get current user
-- `PUT /api/v1/auth/user/` — Update current user
+- `PUT /api/v1/auth/user/` — Update username and email
 - `PUT /api/v1/auth/user/password/` — Change password
+- `GET /api/v1/preferences/` — Get timezone, planner, and digest preferences
+- `PUT /api/v1/preferences/` — Update `timezone`, `week_start_day`, `merge_weekends`,
+  `is_planner_digest_enabled`, or `planner_digest_time`
+
+Send only the preferences you want to change. `timezone` accepts an IANA name
+or `null`; `week_start_day` accepts `monday` or `sunday`.
+`planner_digest_time` uses local time with minute precision, such as `08:00`.
+Enabling the digest requires a timezone; disable it before clearing the zone.
+Read-only `is_email_available` indicates whether email is configured.
 
 Send the access token as `Authorization: Bearer …`. Send the refresh token in
 the JSON body when refreshing or signing out. Refresh tokens have a fixed
@@ -194,7 +246,7 @@ Agenda items:
 
 #### Notes Import & Export
 - `GET /api/v1/notes/export/` — Export notes (HTML, Markdown, or PDF)
-- `POST /api/v1/notes/import/` — Import notes from files (ZIP, HTML, or Markdown)
+- `POST /api/v1/notes/import/` — Import ZIP, HTML, Markdown, or text files (10 MiB total limit; larger requests return `413`).
 
 #### Notes Attachments
 
@@ -218,6 +270,9 @@ python -m pytest
 # or
 python -m pytest app/tests/test_services/test_user_service.py
 ```
+
+Image builds check PDF rendering and Nginx and block publication on fixable
+High or Critical vulnerabilities. Security reports and SBOMs are kept for 14 days.
 
 ### Database Migrations
 ```bash
