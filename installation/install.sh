@@ -89,6 +89,17 @@ if [ ! -f nginx/Dockerfile ]; then
     nginx/Dockerfile
 fi
 
+# fetch security build recipes without replacing local changes
+for service in postgres redis; do
+  mkdir -p "$service"
+  if [ ! -f "$service/Dockerfile" ]; then
+    echo "Fetching $service Dockerfile..."
+    download_file \
+      "https://docs.getperga.me/installation/$service/Dockerfile" \
+      "$service/Dockerfile"
+  fi
+done
+
 # Ensure .env.example exists; fetch if missing
 if [ ! -f .env.example ]; then
   echo "Fetching .env.example..."
@@ -119,6 +130,7 @@ fi
 
 if [ "$is_new_install" = true ]; then
   docker compose pull
+  docker compose build --pull db redis nginx
 else
   echo "Existing installation detected."
   echo "Configuration and images will not be updated."

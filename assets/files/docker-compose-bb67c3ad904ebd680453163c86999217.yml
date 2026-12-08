@@ -1,6 +1,7 @@
 services:
   db:
-    image: postgres:16.16-bookworm
+    build:
+      context: ./postgres
     container_name: perga_db
     restart: always
     environment:
@@ -41,7 +42,8 @@ services:
       - attachments_data:/app/data/attachments
 
   redis:
-    image: redis:7.4.12-bookworm@sha256:2e3eb11462c4e3759e6972678dd051d150ff54b1e60714b3c33b701260172a90
+    build:
+      context: ./redis
     restart: always
     command: [redis-server, --appendonly, 'yes', --appendfsync, everysec, --maxmemory, '${REDIS_MAXMEMORY:-256mb}', --maxmemory-policy, noeviction]
     volumes:
