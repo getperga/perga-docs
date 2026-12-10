@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Installation and Self-Hosting Guide
-description: Install Perga with Docker Compose. Configure HTTPS, backups, and updates.
+description: Install Perga on your own server with Docker Compose. Follow the setup guide to configure HTTPS, protect your data with backups, and keep Perga up to date.
 ---
 
 # Installation and self-hosting

@@ -2,7 +2,7 @@
 sidebar_position: 3
 sidebar_label: Perga Web
 title: Browser Client for the Perga Planner and Notes App
-description: Set up Perga Web for planning and notes, and connect it to your own Perga API server.
+description: Set up Perga Web and connect it to your own Perga API server. Configure the browser client for daily planning, organized notes, and access on desktop or mobile.
 ---
 
 # Perga Web

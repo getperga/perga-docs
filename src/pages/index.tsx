@@ -10,6 +10,7 @@ export default function Home() {
     <>
       <Head>
         <title>Perga Documentation</title>
+        <meta name="robots" content="noindex, follow" />
         <link rel="canonical" href="https://docs.getperga.me/docs/intro" />
         <meta httpEquiv="refresh" content={`0; url=${INTRO_PATH}`} />
       </Head>
