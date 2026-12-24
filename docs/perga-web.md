@@ -202,6 +202,24 @@ Run tests with coverage:
 npm run test:coverage
 ```
 
+## Link a note from the planner
+
+Type `@` at the start of a task or after a space to see recent notes. Type part
+of a title to narrow the list. Click a note or use **↑** and **↓** followed by
+**Enter**. Press **Esc** to keep the text as typed.
+
+You can add several links to a day, monthly, or custom list item. Press **Enter**
+again to save. Click a linked title to open the note, or click the surrounding
+text to edit the task. Links follow notes when you rename or move them.
+
+## On mobile
+
+Swipe in from the left edge to open the main menu. In Notes, swipe in from
+the right edge to see pinned notes. Swipe back toward the same edge to close
+either panel.
+
+When editing a note, scroll the toolbar sideways to see more formatting tools.
+
 ## Notes Section
 
 Use Notes to organize and search your writing:
@@ -258,10 +276,14 @@ below the original. The cursor or selection moves to the copy.
 
 ## Preferences
 
-Set your timezone in **Settings → General → Timezone**; Web uses your browser's
-zone initially. Enable daily emails and choose a local delivery time in
-**Settings → Planner → Preferences → Planner Digest**. This requires a saved
-timezone and [email configured in the API](./perga-api.md#email).
+Check **Settings → General → Timezone**. Perga uses your browser's timezone
+by default.
+
+To receive your daily plan by email, turn on **Planner Digest** in
+**Settings → Planner → Preferences**. Choose the hour, then the minute in
+your local time. You need a saved timezone and
+[email configured in the API](./perga-api.md#email). The public demo keeps
+these email settings disabled.
 
 ## Path Aliases
 

@@ -141,7 +141,10 @@ The development Compose uses `redis://redis:6379/1`; override it with
 
 ## Notifications
 
-- **Planner Digest** — daily email with up to 20 unfinished tasks and a planner link, sent at the user's chosen local time, including empty days.
+**Planner Digest** emails you today's to-do list, yesterday's tasks with their
+statuses, and a link to the planner. It shows up to 20 tasks per day and
+includes the titles of linked notes. It arrives at your chosen local time,
+even on days with no tasks.
 
 ## Email
 
@@ -150,6 +153,8 @@ Email is disabled by default. Set these values in the API's `.env`:
 ```dotenv
 IS_EMAIL_ENABLED=True
 EMAIL_FROM=notifications@example.com
+EMAIL_FROM_NAME=Perga
+EMAIL_REPLY_TO=support@example.com
 SMTP_HOST=smtp.example.com
 SMTP_PORT=587
 SMTP_USERNAME=your-smtp-username
@@ -157,7 +162,12 @@ SMTP_PASSWORD=your-smtp-password
 SMTP_TIMEOUT_SECONDS=10
 ```
 
-Use a single address for `EMAIL_FROM`. The SMTP server must support STARTTLS
+Set `EMAIL_FROM` to a single email address. `EMAIL_FROM_NAME` sets the sender
+name and defaults to `Perga`. Set `EMAIL_FROM_NAME=` to show only the address.
+Set `EMAIL_REPLY_TO` to a single address for replies to planner
+digests. Leave it empty to receive replies at `EMAIL_FROM`.
+
+The SMTP server must support STARTTLS
 with a valid certificate. Leave both credentials empty if authentication is unused.
 Set `WEB_BASE_URL` for links and run the worker and Beat for scheduled delivery.
 Failed sends allow up to three attempts within 15 minutes of the scheduled time.
@@ -197,9 +207,22 @@ the JSON body when refreshing or signing out. Refresh tokens have a fixed
 account deactivation end all sessions. Google sign-in requires a verified
 email and identifies linked accounts by Google ID.
 
-Perga Web sends `X-Perga-Session: browser` and uses an HttpOnly refresh cookie.
-Keep Web and API on the same site, and add the exact Web origin to
-`CORS_ORIGINS`. On HTTPS, the cookie also has the Secure flag.
+Perga Web sends `X-Perga-Session: browser`. Keep Web and API on the same site
+and list each exact Web origin in `CORS_ORIGINS`. Each origin has its own
+HttpOnly refresh cookie with the Secure flag on HTTPS. Signing in or out
+affects only that origin. After upgrading from a version that used one
+shared cookie, sign in again on each origin.
+
+### Note links in planner items
+
+Day and agenda items accept an optional `note_links` array. Each link points
+to an `@` in `text`. For example, send `"text": "Read @"` with
+`"note_links": [{"offset": 5, "note_id": 42}]` to link your note 42.
+Offsets start at zero and count Unicode code points. List them in increasing
+order. Other `@` characters stay plain text.
+
+Send `text` and `note_links` together when editing a linked task. Sending only
+`text` removes its links. Updating only the state or date keeps them.
 
 ### Planner Days
 - `GET /api/v1/planner/days/items/?days=YYYY-MM-DD&days=YYYY-MM-DD` — Get items for multiple days; returns a dictionary keyed by date string
