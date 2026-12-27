@@ -282,8 +282,20 @@ by default.
 To receive your daily plan by email, turn on **Planner Digest** in
 **Settings → Planner → Preferences**. Choose the hour, then the minute in
 your local time. You need a saved timezone and
-[email configured in the API](./perga-api.md#email). The public demo keeps
-these email settings disabled.
+[email configured in the API](./perga-api.md#email).
+
+### Task reminders
+
+Select the bell on a saved to-do or **… → Remind me** on a phone or in week view.
+Choose a time for that day and select **Set reminder**. Select the time beside
+the task to change or remove the reminder.
+
+Email reminders work even with Planner Digest off. You need a saved timezone and
+[email delivery set up on the server](./perga-api.md#notifications).
+
+When you move or snooze a task, the reminder keeps its local time. If that
+time has passed or doesn't exist on the new day, Perga cancels the reminder.
+Copies have no reminders. Completing, dropping or deleting a task cancels its reminder.
 
 ## Path Aliases
 

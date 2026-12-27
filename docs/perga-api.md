@@ -146,6 +146,18 @@ statuses, and a link to the planner. It shows up to 20 tasks per day and
 includes the titles of linked notes. It arrives at your chosen local time,
 even on days with no tasks.
 
+**Task reminders** email you the latest task text and linked note titles.
+After each email, you can set another reminder for the same task.
+
+For self-hosting, apply the API migrations, configure [email](#email) and
+`WEB_BASE_URL`, and run Redis, a Celery worker and one Beat instance.
+Upgrade the API, worker and Beat together before updating Web.
+
+Beat checks every minute. Perga tries up to three times within 15 minutes
+of the scheduled time. Delivery can take longer. If a worker stops after
+SMTP accepts the message but before the database records it, you may get
+a duplicate.
+
 ## Email
 
 Email is disabled by default. Set these values in the API's `.env`:
@@ -164,8 +176,7 @@ SMTP_TIMEOUT_SECONDS=10
 
 Set `EMAIL_FROM` to a single email address. `EMAIL_FROM_NAME` sets the sender
 name and defaults to `Perga`. Set `EMAIL_FROM_NAME=` to show only the address.
-Set `EMAIL_REPLY_TO` to a single address for replies to planner
-digests. Leave it empty to receive replies at `EMAIL_FROM`.
+Set `EMAIL_REPLY_TO` to a single address for replies to planner emails. Leave it empty to receive replies at `EMAIL_FROM`.
 
 The SMTP server must support STARTTLS
 with a valid certificate. Leave both credentials empty if authentication is unused.
@@ -198,7 +209,7 @@ Application logs go to stdout. For Compose deployments, use
 Send only the preferences you want to change. `timezone` accepts an IANA name
 or `null`; `week_start_day` accepts `monday` or `sunday`.
 `planner_digest_time` uses local time with minute precision, such as `08:00`.
-Enabling the digest requires a timezone; disable it before clearing the zone.
+Enabling the digest requires a timezone; disable it and remove pending reminders before clearing the zone.
 Read-only `is_email_available` indicates whether email is configured.
 
 Send the access token as `Authorization: Bearer …`. Send the refresh token in
@@ -232,6 +243,17 @@ Send `text` and `note_links` together when editing a linked task. Sending only
 - `POST /api/v1/planner/days/items/reorder/` — Reorder items for a day
 - `POST /api/v1/planner/days/items/{item_id}/copy/` — Copy a day item to another day
 - `POST /api/v1/planner/days/items/{item_id}/snooze/` — Snooze a day item to another day
+
+#### Task reminders
+
+Send `{"reminder_time":"18:15"}` in the day item PUT request. Use a future
+minute on the task's day in the owner's saved timezone. Send `null` to
+remove the reminder. Omit the field to keep it when editing text.
+Perga rejects skipped minutes and uses the first occurrence of repeated minutes.
+
+Day items return `reminder_time` as `HH:MM` in the owner’s timezone or `null`
+if no reminder is set or delivery failed. The read-only field `is_reminder_sent` is `true` only
+after Perga sends the current reminder. Setting a new reminder resets it to `false`.
 
 ### Agendas (monthly, custom, archived)
 - `GET /api/v1/planner/agendas/?agenda_types=monthly&selected_day=YYYY-MM-DD&with_counts=false` — List agendas (filters optional)
