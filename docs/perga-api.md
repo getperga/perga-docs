@@ -291,7 +291,20 @@ Agenda items:
 
 #### Notes Import & Export
 - `GET /api/v1/notes/export/` — Export notes (HTML, Markdown, or PDF)
-- `POST /api/v1/notes/import/` — Import ZIP, HTML, Markdown, or text files (10 MiB total limit; larger requests return `413`).
+- `POST /api/v1/notes/import/` — Use `multipart/form-data` with one `files` field per [supported file](./perga-web.md#import-and-export-notes). Omit the `folder_id` query parameter to import into the root folder.
+- `GET /api/v1/notes/import/` — List imports, newest first. Set `limit` to 1–50 (default 10). For the next page, pass the last `id` as `before_id`.
+
+| POST status | Result |
+| --- | --- |
+| `200` | Saved at least one note. Returns `imported_count` and `error_count`. |
+| `400` | No notes saved. Check the import history for errors. |
+| `413` | Exceeded a [request limit](./note-attachments.md#export-and-import). No notes saved. |
+| `422` | Unsafe or duplicate ZIP path. No notes saved. |
+
+Each request that reaches the importer creates one history entry with
+`id`, `created_dt`, `filename` (first file), `file_count`, `imported_count`,
+`error_count`, and `errors` (first 100 errors, each with `path` and `message`).
+Each duplicate counts as one error. A saved note can have several attachment errors.
 
 #### Notes Attachments
 

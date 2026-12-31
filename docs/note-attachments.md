@@ -154,15 +154,18 @@ repeatedly or concurrently.
 
 ## Export and import
 
-HTML and Markdown exports with attachments come as ZIP files with an `assets/`
-directory and relative links, without internal attachment IDs. Single notes
-without attachments export as plain HTML or Markdown. PDFs include images
-and show other attachment names as text.
+Markdown and HTML exports bundle attachments in a ZIP under `assets/`.
+Single notes without attachments export as plain files. PDFs show images
+and list other attachments by name.
 
-To import local attachments, put the document and its files in a ZIP. The API
-creates new attachments and updates their links. External images, duplicate
-paths, and paths outside the archive are rejected. Limits are 10 MiB uploaded,
-1,000 ZIP entries, and 100 MiB uncompressed data. Image and storage quotas also apply.
+To import attachments, zip them with the notes and keep their relative paths.
+Perga imports local images and turns web images into links.
 
-If an attachment fails to import, its incomplete note is marked deleted and
-its files are scheduled for cleanup. Previously imported notes are kept.
+If a file is missing, Perga saves the note and its other valid attachments.
+It keeps the image description, filename, or link text. Check the
+[import results](./perga-web.md#check-the-results) for missing files.
+
+Each import allows **10 MiB** of uploads, **1,000 ZIP entries**, and
+**100 MiB** of uncompressed data across all archives, including nested ZIPs.
+Image limits and storage quotas also apply. Duplicate paths or unsafe paths
+such as `../image.png` stop the entire import.

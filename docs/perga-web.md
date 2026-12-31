@@ -227,7 +227,7 @@ Use Notes to organize and search your writing:
 - **Folders**: Group notes in folders and subfolders.
 - **Pinned notes**: Use the note menu or editor toolbar to pin a note. Find
   pinned notes in the right panel on desktop, or tap the pin button on mobile.
-- **Import/Export**: Import and export Markdown and HTML; export PDF.
+- **[Import and export](#import-and-export-notes)**: Move notes between Perga and other apps.
 - **Search**: Search across note titles and contents.
 
 For a project example, see [Perga Notes](https://getperga.me/notes/).
@@ -239,23 +239,53 @@ Use **Restore** to return a note to the root Notes folder; pinned notes reappear
 
 ### Import and export notes
 
-- **Import into a folder:** open its menu, choose **Import**, and select Markdown
-  (`.md`), HTML (`.html` or `.htm`), plain-text (`.txt`), or ZIP files.
-  ZIP directories become subfolders. Text files must use UTF-8.
-- **Import at the root:** open **Settings → Notes → Import Notes → Select Files**.
-- **Export one note or folder:** open its menu, choose **Export**, then Markdown,
-  HTML, or PDF. Folder exports include subfolders in a ZIP archive.
-- **Export all notes:** open **Settings → Notes → Export Notes** and choose a format.
-  This produces one archive; use a folder export when you need its subfolder structure.
+- **Root folder** — Go to **Settings → Notes → Import Notes → Select Files**.
+- **Specific folder** — Open the folder menu and choose **Import**.
 
-Markdown and HTML exports include attached images and files in a ZIP when needed.
-Keep the note files and `assets` together when importing that archive. PDF exports
-include images but do not bundle downloadable file attachments. For supported files
-and server limits, see [note attachments](./note-attachments.md).
+Select one or more Markdown (`.md`, `.markdown`), HTML (`.html`, `.htm`),
+plain text (`.txt`), or ZIP files. Try a few notes first.
 
-PDF is an export format, not a note import format. Start with a small sample and
-check the result before moving a collection. Formatting and features from other
-apps may differ; there are no dedicated Notion, Evernote, or Obsidian importers.
+#### Prepare your files
+
+- Use UTF-8 when possible. Perga also reads UTF-16 and UTF-32 with a byte
+  order mark and tries to detect Windows-1251 and Windows-1252.
+- Start a Markdown note with a heading such as
+  `# Project notes` to set the title. Otherwise, Perga uses the filename.
+- Zip related notes and attachments together. Keep their relative paths.
+  Folders become subfolders in Perga. Use `assets` only for attachments.
+- For a multi-part export, put all ZIP parts in one ZIP with nothing else.
+  Each file needs a unique path across all parts.
+
+Perga preserves relative links and wiki links between notes. Wiki links with
+no match or multiple matches stay as text.
+
+#### Check the results
+
+In **Settings → Notes**, look below **Select Files**. Each import shows how
+many notes Perga saved and how many errors it found. Select the error count
+to see up to 100 errors. Choose **Show older imports** for earlier results.
+
+Perga keeps valid notes even when others fail. One note can have several errors.
+
+- **Duplicate note** — Perga skips notes with the same title, formatted
+  content, links, and attachments. It checks all folders except Trash,
+  including notes saved during this import.
+- **Cannot read this file** — Open the file in a text editor. Choose the
+  encoding that displays the text correctly. Save a copy as UTF-8 and import it.
+- **Attachment is missing** — Perga saved the note. Attach the missing file
+  directly to it. Importing a corrected ZIP can create a second copy.
+
+Perga cancels the entire import if a ZIP contains unsafe or duplicate paths
+or the upload exceeds the [import limits](./note-attachments.md#export-and-import).
+
+#### Export notes
+
+Choose **Export** from a note or folder menu. To keep subfolders, export
+the folder. To export all notes in one ZIP, go to **Settings → Notes → Export Notes**.
+
+Choose Markdown or HTML to keep attachments. Keep the `assets` folder with
+the notes. PDFs include images but omit downloadable files. You can import
+a PDF as an attachment only.
 
 ### Opening a note from a link
 
